@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the Ludo game",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User's display name" },
+        "photoURL": { "type": "string", "description": "User's profile picture URL" },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "wins": { "type": "number", "description": "Total games won" },
+            "gamesPlayed": { "type": "number", "description": "Total games played" }
+          }
+        }
+      },
+      "required": ["uid", "displayName"]
+    },
+    "GameRoom": {
+      "title": "Game Room",
+      "description": "A real-time Ludo game session",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string", "description": "Unique 6-digit code" },
+        "hostId": { "type": "string", "description": "UID of the room creator" },
+        "status": { "type": "string", "enum": ["waiting", "playing", "finished"] },
+        "players": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "uid": { "type": "string" },
+              "name": { "type": "string" },
+              "color": { "type": "string" },
+              "isReady": { "type": "boolean" }
+            }
+          }
+        },
+        "gameState": { "type": "object", "description": "Serialized game state for sync" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomCode", "hostId", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile data"
+    },
+    "/rooms/{roomId}": {
+      "schema": "GameRoom",
+      "description": "Active game sessions"
+    }
+  }
+}
